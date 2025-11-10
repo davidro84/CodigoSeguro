@@ -1,0 +1,92 @@
+Aplicación CodigoSeguro Completada
+📁 Estructura Creada:
+1. Formulario Web (webform.html)
+
+Formulario HTML con campos username y email
+Validación HTML5 básica
+Diseño responsive
+2. Validación de Entrada (InputValidationService.cs)
+
+✅ Detecta y bloquea SQL Injection (SELECT, DROP, UNION, etc.)
+✅ Protege contra XSS (script tags, javascript:, event handlers)
+✅ Sanitiza entradas con HTML encoding
+✅ Validación de formato de email
+✅ Validación de longitud de campos
+3. Base de Datos Segura
+
+Modelo: User.cs
+Contexto: ApplicationDbContext.cs
+Repositorio: UserRepository.cs con consultas parametrizadas
+Script SQL: database.sql con stored procedures seguros
+4. Controlador Seguro (SubmitController.cs)
+
+Endpoint POST /submit que valida y sanitiza todas las entradas
+Endpoint GET /submit/{id} para consultar usuarios
+Manejo de errores robusto
+Logging de intentos maliciosos
+5. Tests de Seguridad (Proyecto Tests)
+
+TestInputValidation.cs: 20+ tests de SQL Injection y XSS
+TestParameterizedQueries.cs: 15+ tests de consultas parametrizadas
+Tests de casos válidos e inválidos
+Tests de edge cases
+
+
+
+Para ejecutar la aplicación:
+
+# 1. Restaurar dependencias
+cd "c:\proyectos\c#\CodigoSeguro"
+dotnet restore
+
+# 2. Crear la base de datos (Entity Framework)
+dotnet ef migrations add InitialCreate
+dotnet ef database update
+
+# 3. Ejecutar la aplicación
+dotnet run
+
+# 4. Acceder al formulario
+# https://localhost:5001/webform.html
+
+
+
+
+
+Características de Seguridad Implementadas:
+Validación Multi-capa: Cliente → Servidor → Base de datos
+Consultas Parametrizadas: Entity Framework LINQ y stored procedures
+Protección XSS: HTML encoding y detección de patrones
+Protección SQL Injection: Detección de patrones y parámetros
+Tests Exhaustivos: 35+ tests de vulnerabilidades
+La aplicación está lista para usar y incluye documentación completa en el README.md. ¡Todo el código sigue las mejores prácticas de seguridad!
+
+
+
+✅ Validación de entrada - Protección contra SQL Injection y XSS
+✅ Consultas parametrizadas - Entity Framework previene inyecciones SQL
+✅ Base de datos SQLite - Funcionando correctamente
+✅ Formulario web - Operativo en http://localhost:5000/webform.html
+
+
+
+Ahora tienes:
+
+✅ Registro de usuarios con contraseñas hasheadas (BCrypt)
+✅ Login con JWT (tokens de 60 minutos)
+✅ Autorización por roles (User/Admin)
+✅ Panel de administración protegido con rol Admin
+✅ Gestión de usuarios (ver, eliminar, cambiar roles)
+✅ Seguridad OWASP Top 10:
+
+Prevención de SQL Injection (consultas parametrizadas)
+Prevención de XSS (validación de entrada)
+Rate limiting (10 peticiones/minuto por IP)
+Headers de seguridad (CSP, X-Frame-Options, etc.)
+Contraseñas hasheadas (BCrypt WorkFactor 12)
+Autenticación JWT
+Control de acceso basado en roles
+El proyecto está completo y funcionando. Si 
+
+
+

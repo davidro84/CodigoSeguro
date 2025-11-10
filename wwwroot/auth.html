@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Autenticación - CodigoSeguro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 1000px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            position: relative;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+            z-index: 100;
+            pointer-events: auto;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .user-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .user-info h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .user-info p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .admin-panel {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 5px;
+            border: 1px solid #ffc107;
+        }
+
+        .admin-panel h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .admin-actions button {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .token-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .users-list {
+            margin-top: 20px;
+        }
+
+        .user-card {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-card-info {
+            flex: 1;
+        }
+
+        .user-card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .user-card-actions button {
+            width: auto;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-admin {
+            background: #dc3545;
+            color: white;
+        }
+
+        .badge-user {
+            background: #28a745;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Sistema de Autenticación</h1>
+        <p class="subtitle">Prueba de autenticación JWT y autorización por roles</p>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('register', this)">Registro</button>
+            <button class="tab" onclick="switchTab('login', this)">Iniciar Sesión</button>
+            <button class="tab" onclick="switchTab('admin', this)">Panel Admin</button>
+        </div>
+
+        <!-- Tab de Registro -->
+        <div id="register-tab" class="tab-content active">
+            <div id="register-message" class="message"></div>
+            
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="reg-username">Usuario</label>
+                    <input type="text" id="reg-username" name="username" required minlength="3" maxlength="100">
+                </div>
+                
+                <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reg-password">Contraseña (mínimo 8 caracteres)</label>
+                    <input type="password" id="reg-password" name="password" required minlength="8">
+                </div>
+                
+                <button type="submit">Registrarse</button>
+            </form>
+        </div>
+
+        <!-- Tab de Login -->
+        <div id="login-tab" class="tab-content">
+            <div id="login-message" class="message"></div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <input type="password" id="login-password" name="password" required>
+                </div>
+                
+                <button type="submit">Iniciar Sesión</button>
+            </form>
+
+            <div id="user-info" class="user-info" style="display: none;">
+                <h3>👤 Información del Usuario</h3>
+                <p><strong>ID:</strong> <span id="user-id"></span></p>
+                <p><strong>Usuario:</strong> <span id="user-username"></span></p>
+                <p><strong>Email:</strong> <span id="user-email"></span></p>
+                <p><strong>Rol:</strong> <span id="user-role"></span></p>
+                <p><strong>Creado:</strong> <span id="user-created"></span></p>
+                
+                <div class="token-display">
+                    <strong>JWT Token:</strong><br>
+                    <span id="user-token"></span>
+                </div>
+
+                <button onclick="logout()" style="margin-top: 15px; background: #dc3545;">Cerrar Sesión</button>
+            </div>
+        </div>
+
+        <!-- Tab de Admin -->
+        <div id="admin-tab" class="tab-content">
+            <div id="admin-message" class="message"></div>
+            
+            <div class="admin-panel">
+                <h3>⚙️ Panel de Administración</h3>
+                <p style="color: #856404; margin-bottom: 15px;">
+                    Solo usuarios con rol "Admin" pueden acceder a estas funciones.
+                </p>
+                
+                <div class="admin-actions">
+                    <button onclick="getAllUsers()">Ver Todos los Usuarios</button>
+                    <button onclick="getStats()">Ver Estadísticas</button>
+                </div>
+            </div>
+
+            <div id="users-list" class="users-list"></div>
+            <div id="stats-info" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        console.log('Script cargado correctamente');
+        
+        let currentToken = null;
+        let currentUser = null;
+        const API_BASE = 'https://localhost:5001'; // HTTPS habilitado para seguridad
+
+        // Definir switchTab ANTES de cualquier otra cosa
+        function switchTab(tabName, button) {
+            console.log('=== CLICK EN PESTAÑA ===');
+            console.log('Tab solicitada:', tabName);
+            console.log('Botón:', button);
+            
+            try {
+                // Ocultar todos los tabs
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Remover clase active de todos los botones
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Agregar active al botón clickeado
+                if (button) {
+                    button.classList.add('active');
+                    console.log('Botón activado');
+                }
+
+                // Mostrar tab seleccionado
+                const targetTab = document.getElementById(`${tabName}-tab`);
+                if (targetTab) {
+                    targetTab.classList.add('active');
+                    console.log('✓ Tab activada exitosamente:', tabName);
+                } else {
+                    console.error('✗ Tab no encontrada:', tabName + '-tab');
+                }
+
+                // Limpiar mensajes
+                hideAllMessages();
+            } catch (error) {
+                console.error('Error en switchTab:', error);
+            }
+        }
+
+        console.log('Función switchTab definida:', typeof switchTab);
+
+        // Cargar token del localStorage si existe
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM cargado');
+            const savedToken = localStorage.getItem('token');
+            const savedUser = localStorage.getItem('user');
+            
+            if (savedToken && savedUser) {
+                currentToken = savedToken;
+                currentUser = JSON.parse(savedUser);
+                showUserInfo();
+            }
+        });
+
+        function hideAllMessages() {
+            document.querySelectorAll('.message').forEach(msg => {
+                msg.style.display = 'none';
+            });
+        }
+
+        function showMessage(elementId, message, type) {
+            const msgElement = document.getElementById(elementId);
+            msgElement.textContent = message;
+            msgElement.className = `message ${type}`;
+            msgElement.style.display = 'block';
+        }
+
+        // Registro
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                username: document.getElementById('reg-username').value,
+                email: document.getElementById('reg-email').value,
+                password: document.getElementById('reg-password').value
+            };
+
+            try {
+                console.log('Enviando registro:', formData);
+                
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                console.log('Respuesta del servidor:', response.status);
+
+                // Verificar si hay contenido en la respuesta
+                const text = await response.text();
+                let data;
+                
+                try {
+                    data = text ? JSON.parse(text) : {};
+                } catch (parseError) {
+                    console.error('Error parseando JSON:', parseError, 'Respuesta:', text);
+                    showMessage('register-message', '❌ Error al procesar respuesta del servidor', 'error');
+                    return;
+                }
+
+                console.log('Datos recibidos:', data);
+
+                if (response.ok && data.success) {
+                    currentToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('token', currentToken);
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    
+                    showMessage('register-message', 
+                        `✅ ${data.message}. Token JWT generado.`, 'success');
+                    
+                    // Cambiar a tab de login para ver la info
+                    setTimeout(() => {
+                        switchTab('login', document.querySelectorAll('.tab')[1]);
+                        showUserInfo();
+                    }, 1500);
+                } else {
+                    const errors = data.errors ? 
+                        Object.values(data.errors).join(', ') : 
+                        (data.message || 'Error al registrar usuario');
+                    showMessage('register-message', `❌ ${errors}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error en registro:', error);
+                showMessage('register-message', `❌ Error: ${error.message}`, 'error');
+            }
+        });
+
+        // Login
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                email: document.getElementById('login-email').value,
+                password: document.getElementById('login-password').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                // Verificar si hay contenido en la respuesta
+                const text = await response.text();
+                let data;
+                
+                try {
+                    data = text ? JSON.parse(text) : {};
+                } catch (parseError) {
+                    console.error('Error parseando JSON:', parseError, 'Respuesta:', text);
+                    showMessage('login-message', '❌ Error al procesar respuesta del servidor', 'error');
+                    return;
+                }
+
+                if (response.ok && data.success) {
+                    currentToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('token', currentToken);
+                    localStorage.setItem('user', JSON.stringify(currentUser));
+                    
+                    showMessage('login-message', `✅ ${data.message}`, 'success');
+                    showUserInfo();
+                } else {
+                    showMessage('login-message', `❌ ${data.message || 'Error al iniciar sesión'}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error en login:', error);
+                showMessage('login-message', `❌ Error: ${error.message}`, 'error');
+            }
+        });
+
+        function showUserInfo() {
+            if (!currentUser || !currentToken) return;
+
+            document.getElementById('user-info').style.display = 'block';
+            document.getElementById('user-id').textContent = currentUser.userID;
+            document.getElementById('user-username').textContent = currentUser.username;
+            document.getElementById('user-email').textContent = currentUser.email;
+            document.getElementById('user-role').textContent = currentUser.role;
+            document.getElementById('user-created').textContent = new Date(currentUser.createdAt).toLocaleString();
+            document.getElementById('user-token').textContent = currentToken.substring(0, 100) + '...';
+            
+            document.getElementById('login-form').style.display = 'none';
+        }
+
+        function logout() {
+            currentToken = null;
+            currentUser = null;
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            
+            document.getElementById('user-info').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('login-form').reset();
+            
+            showMessage('login-message', '👋 Sesión cerrada', 'success');
+        }
+
+        // Funciones Admin
+        async function getAllUsers() {
+            if (!currentToken) {
+                showMessage('admin-message', '❌ Debes iniciar sesión primero', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/users`, {
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                });
+
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    showMessage('admin-message', '❌ No autorizado. Token inválido o expirado.', 'error');
+                    return;
+                }
+
+                if (response.status === 403) {
+                    showMessage('admin-message', '❌ Acceso denegado. Se requiere rol de Admin.', 'error');
+                    return;
+                }
+
+                if (data.success) {
+                    showMessage('admin-message', `✅ ${data.message}`, 'success');
+                    displayUsers(data.data);
+                } else {
+                    showMessage('admin-message', `❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showMessage('admin-message', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function displayUsers(users) {
+            const usersList = document.getElementById('users-list');
+            
+            if (!users || users.length === 0) {
+                usersList.innerHTML = '<p>No hay usuarios registrados.</p>';
+                return;
+            }
+
+            let html = '<h3 style="margin-bottom: 15px;">👥 Lista de Usuarios</h3>';
+            
+            users.forEach(user => {
+                const isCurrentUser = currentUser && user.userID === currentUser.userID;
+                html += `
+                    <div class="user-card">
+                        <div class="user-card-info">
+                            <strong>${user.username}</strong> 
+                            <span class="badge badge-${user.role.toLowerCase()}">${user.role}</span>
+                            <br>
+                            <small style="color: #666;">${user.email}</small>
+                            ${isCurrentUser ? ' <strong>(Tú)</strong>' : ''}
+                        </div>
+                        <div class="user-card-actions">
+                            ${!isCurrentUser ? `
+                                <button onclick="deleteUser(${user.userID}, '${user.username}')" 
+                                        style="background: #dc3545;">Eliminar</button>
+                                <button onclick="changeRole(${user.userID}, '${user.username}', '${user.role}')" 
+                                        style="background: #ffc107; color: #333;">Cambiar Rol</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            usersList.innerHTML = html;
+        }
+
+        async function deleteUser(userId, username) {
+            if (!confirm(`¿Estás seguro de eliminar al usuario "${username}"?`)) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('admin-message', `✅ Usuario eliminado: ${username}`, 'success');
+                    getAllUsers(); // Recargar lista
+                } else {
+                    showMessage('admin-message', `❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showMessage('admin-message', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function changeRole(userId, username, currentRole) {
+            const newRole = currentRole === 'Admin' ? 'User' : 'Admin';
+            
+            if (!confirm(`¿Cambiar rol de "${username}" de ${currentRole} a ${newRole}?`)) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/users/${userId}/role`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Authorization': `Bearer ${currentToken}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ newRole })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('admin-message', `✅ Rol actualizado: ${username} ahora es ${newRole}`, 'success');
+                    getAllUsers(); // Recargar lista
+                } else {
+                    showMessage('admin-message', `❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showMessage('admin-message', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function getStats() {
+            if (!currentToken) {
+                showMessage('admin-message', '❌ Debes iniciar sesión primero', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/stats`, {
+                    headers: { 'Authorization': `Bearer ${currentToken}` }
+                });
+
+                const data = await response.json();
+
+                if (response.status === 403) {
+                    showMessage('admin-message', '❌ Acceso denegado. Se requiere rol de Admin.', 'error');
+                    return;
+                }
+
+                if (data.success) {
+                    showMessage('admin-message', '✅ Estadísticas obtenidas', 'success');
+                    displayStats(data.data);
+                } else {
+                    showMessage('admin-message', `❌ ${data.message}`, 'error');
+                }
+            } catch (error) {
+                showMessage('admin-message', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function displayStats(stats) {
+            const statsInfo = document.getElementById('stats-info');
+            statsInfo.innerHTML = `
+                <div style="background: white; padding: 20px; border-radius: 5px; border: 1px solid #ddd;">
+                    <h3 style="margin-bottom: 15px;">📊 Estadísticas del Sistema</h3>
+                    <p><strong>Total de Usuarios:</strong> ${stats.totalUsers}</p>
+                    <p><strong>Administradores:</strong> ${stats.adminUsers}</p>
+                    <p><strong>Usuarios Regulares:</strong> ${stats.regularUsers}</p>
+                    <p><strong>Nuevos Usuarios (últimos 7 días):</strong> ${stats.newUsersLast7Days}</p>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Tabs</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 5px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test de Pestañas</h1>
+    
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('tab1', this)">Pestaña 1</button>
+        <button class="tab" onclick="showTab('tab2', this)">Pestaña 2</button>
+        <button class="tab" onclick="showTab('tab3', this)">Pestaña 3</button>
+    </div>
+
+    <div id="tab1" class="tab-content active">
+        <h2>Contenido 1</h2>
+        <p>Este es el contenido de la pestaña 1</p>
+    </div>
+
+    <div id="tab2" class="tab-content">
+        <h2>Contenido 2</h2>
+        <p>Este es el contenido de la pestaña 2</p>
+    </div>
+
+    <div id="tab3" class="tab-content">
+        <h2>Contenido 3</h2>
+        <p>Este es el contenido de la pestaña 3</p>
+    </div>
+
+    <script>
+        function showTab(tabId, button) {
+            console.log('Cambiando a:', tabId);
+            
+            // Ocultar todos los contenidos
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Desactivar todos los botones
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar el contenido seleccionado
+            document.getElementById(tabId).classList.add('active');
+            
+            // Activar el botón clickeado
+            button.classList.add('active');
+            
+            console.log('Pestaña activada:', tabId);
+        }
+    </script>
+</body>
+</html>
